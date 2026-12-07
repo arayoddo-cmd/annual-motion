@@ -1035,6 +1035,7 @@ function fill(str, key) {  let n = 0;
   return str.replace(/\[(.+?)\]/g, (m, w) => { const k = key + '-' + (n++), show = ui.rev[k]; return `<button class="blank${show ? ' show' : ''}" data-act="reveal" data-k="${k}">${show ? w : cho(w)}</button>`; });
 }
 function qList(m, locked) {
+  if (state.review) locked = false; // 복습 모드: 위의 관찰·예측·표를 안 해도 문제를 바로 풀어요
   const [qs, recf] = QS[m], rec = recf();
   return qs.map((q, i) => {
     const r = rec[i] || { no: [] }, f = ui.fb[m + i];
@@ -1118,7 +1119,7 @@ function viewM1() {
 <div class="boxq"><b>☀ 태양의 연주 운동</b><br>지구가 <b>1 → 2 → 3</b>으로 공전하면, 지구에서 본 태양은 뒤쪽 별자리 사이를 <b>1′ → 2′ → 3′</b>으로 옮겨 가는 것처럼 보여요.
 <ul style="margin:6px 0 0 18px;padding:0"><li>방향: 별자리 사이를 <b>서 → 동</b> (지구의 공전 방향과 같아요)</li><li>빠르기: 하루에 약 <b>1°</b>, <b>1년</b> 뒤 처음 자리로 돌아와요</li><li>태양이 실제로 움직이는 것이 아니라 <b>지구가 공전해서</b> 생기는 <b>겉보기 운동</b>이에요</li></ul>
 <p class="muted" style="margin-top:6px">이렇게 지구의 공전 때문에 태양이 별자리 사이를 1년에 한 바퀴 도는 것처럼 보이는 운동을 <b>태양의 연주 운동</b>이라고 해요. ↺ 처음부터를 누르고 1′, 2′, 3′을 손가락으로 따라가 보세요.</p></div>
-<h3>📝 탐사 보고서</h3>${passNote('m1')}${ok ? '' : '<p class="fb bad">관찰을 먼저 마치면 문제를 풀 수 있어요.</p>'}${qList('m1', !ok)}`, { tog: false });
+<h3>📝 탐사 보고서</h3>${passNote('m1')}${ok ? '' : (state.review ? '' : '<p class="fb bad">관찰을 먼저 마치면 문제를 풀 수 있어요.</p>')}${qList('m1', !ok)}`, { tog: false });
 }
 function viewM2() {
   const p = state.m2.pred || { no: [] }, f = ui.fb.pred, ok = m2PredOk() && seenAll('m2');
@@ -1127,7 +1128,7 @@ function viewM2() {
 ${f ? `<div class="fb ${f.ok ? 'ok' : 'bad'}">${f.msg}</div>` : ''}${p.ok ? `<div class="fb ex">💡 ${esc(M2P.ex)}</div>` : ''}</div>`;
   return missionPage(1, '🌇 임무 2. 태양과 별자리의 위치 변화', `<h3>🔭 관찰하기</h3><p class="muted">8월에 해가 진 직후 서쪽 하늘을 본 모습이에요. 예측을 고르면 8월 1일부터 31일까지 이어서 보여 줘요.</p>${passNote('m2')}${pred}
 ${m2PredOk() ? checklist('m2') : ''}
-<h3>📝 탐사 보고서</h3>${ok ? '' : '<p class="fb bad">예측하고, 겹치기 두 가지를 모두 보면 문제를 풀 수 있어요.</p>'}${qList('m2', !ok)}`);
+<h3>📝 탐사 보고서</h3>${ok ? '' : (state.review ? '' : '<p class="fb bad">예측하고, 겹치기 두 가지를 모두 보면 문제를 풀 수 있어요.</p>')}${qList('m2', !ok)}`);
 }
 // 문제 풀 때 펼쳐 보는 별자리 찾기 요령 (표의 답인 '한밤중 별자리'는 직접 적지 않아요)
 function tipBox() {
@@ -1156,7 +1157,7 @@ ${tblOk(cur, 'sun') && tblOk(cur, 'night') && M3M.indexOf(cur) < 3 ? `<div class
   const td = tblDone();
   const sum = td ? `<div class="fb ex">💡 태양 쪽 별자리와 한밤중 별자리는 띠에서 정반대, 곧 <b>6개월 차이</b>예요. (3월 물병 ↔ 사자, 6월 황소 ↔ 전갈, 9월 사자 ↔ 물병, 12월 전갈 ↔ 황소)</div>` : '';
   return missionPage(2, '♈ 임무 3. 계절별 별자리', `${pills}${passNote('m3')}${table}${sum}
-<h3 style="margin-top:14px">🧠 적용 문제</h3>${td ? tipBox() : ''}${td ?'<p class="muted">모형에서 달을 바꿔 가며 풀어도 돼요. 그림 문제는 모형을 ⬇️ 위에서 보기로 바꾸면 그림과 같은 모습이에요.</p>' : '<p class="fb bad">표를 모두 채우면 문제를 풀 수 있어요.</p>'}${qList('m3', !td)}`, { tog: false });
+<h3 style="margin-top:14px">🧠 적용 문제</h3>${td ? tipBox() : ''}${td ?'<p class="muted">모형에서 달을 바꿔 가며 풀어도 돼요. 그림 문제는 모형을 ⬇️ 위에서 보기로 바꾸면 그림과 같은 모습이에요.</p>' : (state.review ? '' : '<p class="fb bad">표를 모두 채우면 문제를 풀 수 있어요.</p>')}${qList('m3', !td)}`, { tog: false });
 }
 function viewM4() {
   const [qs, recf] = QS.m4, rec = recf();
@@ -1634,9 +1635,9 @@ app.addEventListener('click', async e => {
   }
   else if (a === 'ans') {
     const m = t.dataset.m, i = +t.dataset.i, j = +t.dataset.j, [qs, recf] = QS[m], rec = recf(), q = qs[i];
-    if ((m === 'm1' || m === 'm2') && !seenAll(m)) return;
-    if (m === 'm2' && !m2PredOk()) return;
-    if (m === 'm3' && !tblDone()) return;
+    if (!state.review && (m === 'm1' || m === 'm2') && !seenAll(m)) return;
+    if (!state.review && m === 'm2' && !m2PredOk()) return;
+    if (!state.review && m === 'm3' && !tblDone()) return;
     const r = rec[i] || (rec[i] = { no: [] }); if (r.ok) return;
     if (j === q.a) { r.ok = true; ui.fb[m + i] = ''; }
     else { if (!r.no.includes(j)) r.no.push(j); ui.fb[m + i] = `🔎 다시 생각해 봐요.${q.h ? ' ' + esc(q.h) : ''}`; }
